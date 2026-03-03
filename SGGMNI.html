@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIABETES PREDICTION</title>
+<!-- Tailwind CSS for styling --><script src="https://cdn.tailwindcss.com"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
+    
+    body { 
+        font-family: 'Rajdhani', sans-serif; /* A sharp, modern sans-serif */
+        background: #1a202c; /* Dark background */
+        color: #e2e8f0; /* Light text for contrast */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 1rem;
+        background-image: radial-gradient(circle at center, #2d3748 0%, #1a202c 70%); /* Subtle gradient */
+    }
+
+    h1, h2 { font-family: 'Orbitron', sans-serif; } /* Sci-fi headings */
+
+    .card { 
+        background-color: rgba(26, 32, 44, 0.7); /* Slightly transparent dark card */
+        backdrop-filter: blur(8px); /* Glassmorphism effect */
+        border: 1px solid rgba(71, 85, 105, 0.5); /* Subtle border */
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5), 0 0 30px rgba(59, 130, 246, 0.2); /* Deeper shadow with blue glow */
+        border-radius: 1rem; /* Softer corners */
+    }
+
+    input, select {
+        background-color: rgba(30, 41, 59, 0.7); /* Darker input background */
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        color: #a0aec0; /* Lighter text in inputs */
+    }
+
+    input:focus, select:focus {
+        border-color: #6366f1; /* Indigo focus color */
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* Indigo glow on focus */
+        background-color: rgba(30, 41, 59, 0.9); /* Less transparent on focus */
+    }
+
+    .peer-checked\:border-pink-500 { border-color: #ec4899 !important; } /* Pink neon for female */
+    .peer-checked\:bg-pink-50 { background-color: rgba(236, 72, 153, 0.1) !important; }
+    .peer-checked\:border-blue-500 { border-color: #3b82f6 !important; } /* Blue neon for male */
+    .peer-checked\:bg-blue-50 { background-color: rgba(59, 130, 246, 0.1) !important; }
+
+    .glow-button {
+        box-shadow: 0 0 10px rgba(99, 102, 241, 0.6); /* Indigo glow */
+        transition: all 0.2s ease-in-out;
+    }
+    .glow-button:hover {
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 30px rgba(99, 102, 241, 0.6);
+        transform: translateY(-2px);
+    }
+    .glow-button:active {
+        box-shadow: 0 0 5px rgba(99, 102, 241, 0.4);
+        transform: translateY(0);
+    }
+
+    .fade-in { animation: fadeIn 0.5s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .history-scroll::-webkit-scrollbar { width: 6px; }
+    .history-scroll::-webkit-scrollbar-track { background: #2d3748; }
+    .history-scroll::-webkit-scrollbar-thumb { background-color: #4a5568; border-radius: 4px; }
+    .history-scroll::-webkit-scrollbar-thumb:hover { background-color: #6366f1; }
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+<div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Main Input Section --><div class="lg:col-span-2 card p-6 md:p-8">
+        <header class="mb-8 border-b border-gray-700 pb-4">
+            <h1 class="text-3xl font-extrabold text-indigo-400 flex items-center gap-2">
+                <span class="text-4xl text-cyan-400">🧬</span> DIABETES PREDICTION
+            </h1>
+            <p class="text-gray-400 mt-2 text-sm font-light">
+                Utilizing K-Nearest Neighbors (K=5) for enhanced diabetes risk assessment. <br>
+                <span class="text-yellow-400 font-semibold">Directive:</span> Gender-specific model processing for precision analytics.
+            </p>
+        </header>
+
+        <form id="predictForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Gender (Critical Filter) --><div class="col-span-1 md:col-span-2">
+                    <label class="block text-sm font-bold text-gray-300 mb-2">Protocol: Target Bio-Signature</label>
+                    <div class="flex gap-4">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="gender" value="0" class="peer sr-only" checked>
+                            <div class="p-3 text-center rounded-lg border-2 border-gray-600 peer-checked:border-pink-400 peer-checked:bg-pink-900 peer-checked:bg-opacity-20 text-pink-300 hover:bg-gray-800 transition text-lg font-bold">
+                                👩‍🔬 Female Profile
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="gender" value="1" class="peer sr-only">
+                            <div class="p-3 text-center rounded-lg border-2 border-gray-600 peer-checked:border-blue-400 peer-checked:bg-blue-900 peer-checked:bg-opacity-20 text-blue-300 hover:bg-gray-800 transition text-lg font-bold">
+                                👨‍🔬 Male Profile
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Numerical Inputs --><div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase">Glucose (Mg/dL)</label>
+                    <input type="number" id="glucose" class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none transition" placeholder="Unit: Mg/dL">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase">Blood Pressure (mm Hg)</label>
+                    <input type="number" id="bp" class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none transition" placeholder="Unit: mm Hg">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase">Insulin (mu U/ml)</label>
+                    <input type="number" id="insulin" class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none transition" placeholder="Unit: mu U/ml">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase">BMI (Body Mass Index)</label>
+                    <input type="number" id="bmi" step="0.1" class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none transition" placeholder="Unit: kg/m²">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase">Age (Chronological Years)</label>
+                    <input type="number" id="age" class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none transition" placeholder="Unit: Years">
+                </div>
+            </div>
+
+            <!-- Action Buttons --><div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-700">
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button type="button" id="btnLoadFemale" class="flex-1 px-3 py-3 text-sm font-semibold text-pink-300 bg-pink-900 bg-opacity-30 rounded-lg hover:bg-pink-800 transition whitespace-nowrap border border-pink-700">
+                        🧪 Load 👩 Test Data
+                    </button>
+                    <button type="button" id="btnLoadMale" class="flex-1 px-3 py-3 text-sm font-semibold text-blue-300 bg-blue-900 bg-opacity-30 rounded-lg hover:bg-blue-800 transition whitespace-nowrap border border-blue-700">
+                        🧪 Load 👨 Test Data
+                    </button>
+                </div>
+                <button type="submit" class="flex-1 px-4 py-3 font-bold text-white bg-indigo-600 rounded-lg hover:bg-indigo-500 shadow-lg hover:shadow-xl transition transform active:scale-95 glow-button">
+                    Execute Prediction
+                </button>
+            </div>
+        </form>
+
+        <!-- Result Display Area --><div id="resultArea" class="hidden mt-8 p-6 rounded-xl border-l-8 bg-gray-900 border-gray-700 fade-in">
+            <h2 class="text-lg font-bold text-gray-300 mb-2 font-orbitron">AI Prediction Log:</h2>
+            <div class="flex items-center justify-between">
+                <div>
+                    <span id="predictionText" class="text-3xl font-black tracking-tight text-gray-200 font-orbitron">-- Analyzing --</span>
+                    <p class="text-sm text-gray-400 mt-1" id="neighborStats">Data matrix comparison: K=5 nearest profiles.</p>
+                </div>
+                <div class="text-4xl" id="predictionIcon">🤖</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Sidebar --><div class="bg-gray-900 text-gray-200 rounded-2xl shadow-xl card p-6 flex flex-col h-[600px] lg:h-auto border-gray-700">
+        <h2 class="text-xl font-bold mb-4 flex justify-between items-center text-indigo-400 font-orbitron">
+            <span>📡 Data Stream History</span>
+            <span class="text-xs font-light bg-gray-800 text-gray-500 px-2 py-1 rounded">Chronological</span>
+        </h2>
+        
+        <div id="historyList" class="flex-1 overflow-y-auto history-scroll space-y-3 pr-2">
+            <!-- History items will be injected here --><div class="text-center text-gray-600 text-sm mt-10 italic">No prediction logs yet.</div>
+        </div>
+        
+        <button onclick="clearHistory()" class="mt-4 w-full py-2 text-xs text-gray-400 hover:text-cyan-400 border border-gray-700 rounded hover:bg-gray-700 transition">
+            Purge Log
+        </button>
+    </div>
+
+</div>
+
+<script>
+// --- 1. THE DATASET (Embedded for single file) ---
+// Format: [Gender(0:F, 1:M), Glucose, BP, Insulin, BMI, Age, Outcome(0:No, 1:Yes)]
+// Mix of mock data based on Pima Indians standard ranges
+const DATASET = [
+    // Females
+    [0, 85, 66, 29, 26.6, 31, 0],
+    [0, 148, 72, 35, 33.6, 50, 1],
+    [0, 89, 66, 23, 28.1, 21, 0],
+    [0, 137, 40, 168, 43.1, 33, 1],
+    [0, 110, 92, 0, 37.6, 30, 0],
+    [0, 166, 72, 175, 25.8, 51, 1],
+    [0, 100, 0, 0, 30.0, 25, 0],
+    [0, 180, 90, 200, 40.0, 45, 1],
+    [0, 120, 80, 150, 30.5, 38, 0],
+    [0, 155, 68, 125, 36.8, 48, 1],
+    // Males
+    [1, 100, 70, 0, 25.0, 25, 0],
+    [1, 160, 80, 120, 30.0, 45, 1],
+    [1, 95, 65, 0, 23.5, 22, 0],
+    [1, 190, 90, 300, 35.0, 55, 1],
+    [1, 120, 75, 80, 27.0, 35, 0],
+    [1, 145, 85, 150, 32.0, 50, 1],
+    [1, 80, 60, 0, 22.0, 20, 0],
+    [1, 170, 88, 210, 38.0, 60, 1],
+    [1, 115, 72, 60, 28.5, 33, 0],
+    [1, 185, 95, 250, 40.5, 62, 1]
+];
+
+// --- 2. KNN ALGORITHM FUNCTIONS ---
+
+// Calculate Euclidean Distance between two points
+function calculateDistance(point1, point2) {
+    let sum = 0;
+    // Skip index 0 (Gender) as we filter by it, and skip last index (Outcome)
+    for (let i = 1; i < point1.length; i++) {
+        sum += Math.pow(point1[i] - point2[i], 2);
+    }
+    return Math.sqrt(sum);
+}
+
+// Min-Max Normalization to ensure BMI (small number) affects distance as much as Glucose (large number)
+function normalize(val, min, max) {
+    if (max - min === 0) return 0; // Avoid division by zero
+    return (val - min) / (max - min);
+}
+
+function runKNN(inputFeatures, k = 5) { // Changed default K to 5
+    const gender = inputFeatures[0]; // 0 or 1
+    
+    // 1. FILTER: Only train against data of the SAME gender
+    let trainingData = DATASET.filter(row => row[0] === gender);
+    
+    if(trainingData.length < k) {
+        return { error: `Insufficient data for selected gender (${gender === 0 ? 'Female' : 'Male'}) to find ${k} neighbors. Available: ${trainingData.length}.` };
+    }
+
+    // 2. NORMALIZE (Simplified for this demo: finding min/max of current set)
+    // We create a temporary normalized dataset to calculate accurate distances
+    let normalizedTrain = trainingData.map(row => [...row]); // Deep copy
+    let normalizedInput = [...inputFeatures];
+
+    // For each feature column (1 to 5)
+    for(let i=1; i<=5; i++) {
+        let colValues = trainingData.map(row => row[i]);
+        let min = Math.min(...colValues, inputFeatures[i]);
+        let max = Math.max(...colValues, inputFeatures[i]);
+        
+        // Normalize training column
+        normalizedTrain.forEach((row) => {
+            row[i] = normalize(row[i], min, max);
+        });
+        
+        // Normalize input feature
+        normalizedInput[i] = normalize(inputFeatures[i], min, max);
+    }
+
+    // 3. CALCULATE DISTANCES
+    let distances = normalizedTrain.map((row, index) => {
+        return {
+            distance: calculateDistance(normalizedInput.slice(1), row.slice(1, -1)),
+            outcome: trainingData[index][6] // The actual class (0 or 1) from original data
+        };
+    });
+
+    // 4. SORT AND PICK TOP K
+    distances.sort((a, b) => a.distance - b.distance);
+    let neighbors = distances.slice(0, k);
+
+    // 5. VOTE
+    let diabeticCount = neighbors.filter(n => n.outcome === 1).length;
+    let isDiabetic = diabeticCount > (k / 2);
+
+    return {
+        isDiabetic: isDiabetic,
+        confidence: (diabeticCount / k) * 100,
+        neighbors: neighbors, // Can be useful for debugging or detailed display
+        diabeticNeighbors: diabeticCount,
+        totalNeighbors: k
+    };
+}
+
+// --- 3. UI INTERACTION ---
+
+// Sample Data Generator
+const femaleSamples = [
+    { gender: 0, glu: 88, bp: 62, ins: 0, bmi: 22.5, age: 25 }, // Healthy
+    { gender: 0, glu: 168, bp: 72, ins: 35, bmi: 33.6, age: 50 }, // Diabetic
+    { gender: 0, glu: 140, bp: 75, ins: 100, bmi: 31.0, age: 40 }, // Borderline Risk
+    { gender: 0, glu: 95, bp: 68, ins: 30, bmi: 24.1, age: 29 }    // Healthy
+];
+
+const maleSamples = [
+    { gender: 1, glu: 165, bp: 88, ins: 150, bmi: 34.0, age: 52 }, // Diabetic
+    { gender: 1, glu: 110, bp: 70, ins: 45, bmi: 26.0, age: 29 },  // Healthy
+    { gender: 1, glu: 100, bp: 70, ins: 0, bmi: 25.0, age: 25 },   // Healthy
+    { gender: 1, glu: 190, bp: 90, ins: 300, bmi: 35.0, age: 55 }  // High Risk
+];
+
+function loadSample(gender) {
+    const pool = gender === 0 ? femaleSamples : maleSamples;
+    const sample = pool[Math.floor(Math.random() * pool.length)];
+    
+    document.querySelector(`input[name="gender"][value="${sample.gender}"]`).checked = true;
+    document.getElementById('glucose').value = sample.glu;
+    document.getElementById('bp').value = sample.bp;
+    document.getElementById('insulin').value = sample.ins;
+    document.getElementById('bmi').value = sample.bmi;
+    document.getElementById('age').value = sample.age;
+}
+
+document.getElementById('btnLoadFemale').addEventListener('click', () => {
+    loadSample(0);
+    // Trigger gender radio button change to update UI
+    document.querySelector(`input[name="gender"][value="0"]`).dispatchEvent(new Event('change'));
+});
+document.getElementById('btnLoadMale').addEventListener('click', () => {
+    loadSample(1);
+    // Trigger gender radio button change to update UI
+    document.querySelector(`input[name="gender"][value="1"]`).dispatchEvent(new Event('change'));
+});
+
+
+// History Management
+let history = [];
+
+function updateHistoryUI() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = ''; // Clear existing list
+    
+    if(history.length === 0) {
+        list.innerHTML = '<div class="text-center text-gray-600 text-sm mt-10 italic">No prediction logs yet.</div>';
+        return;
+    }
+
+    history.slice().reverse().forEach(item => { // Display latest first
+        const colorClass = item.result === "High Risk" ? "border-red-600 bg-red-900 bg-opacity-20 text-red-300" : "border-green-600 bg-green-900 bg-opacity-20 text-green-300";
+        const icon = item.gender === 1 ? '👨‍💻' : '👩‍💻';
+        
+        list.innerHTML += `
+            <div class="p-3 rounded-lg border-l-4 ${colorClass} text-sm fade-in">
+                <div class="flex justify-between font-bold">
+                    <span>${icon} ${item.result}</span>
+                    <span class="text-xs text-gray-500 font-light">${new Date(item.timestamp).toLocaleTimeString()}</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1 font-light">
+                    Glu: ${item.glu} | BMI: ${item.bmi} | Age: ${item.age}
+                </div>
+            </div>
+        `;
+    });
+}
+
+function clearHistory() {
+    if (confirm("Are you sure you want to clear all prediction logs? This action cannot be undone.")) {
+        history = [];
+        updateHistoryUI();
+    }
+}
+
+// Form Submission
+document.getElementById('predictForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // Gather Inputs
+    const gender = parseInt(document.querySelector('input[name="gender"]:checked').value);
+    const glucose = parseFloat(document.getElementById('glucose').value);
+    const bp = parseFloat(document.getElementById('bp').value);
+    const insulin = parseFloat(document.getElementById('insulin').value);
+    const bmi = parseFloat(document.getElementById('bmi').value);
+    const age = parseFloat(document.getElementById('age').value);
+
+    // Validation
+    if(isNaN(glucose) || isNaN(bp) || isNaN(insulin) || isNaN(bmi) || isNaN(age) || glucose < 0 || bp < 0 || insulin < 0 || bmi < 0 || age < 0) {
+        alert("🚨 Input Error: Please ensure all metrics are filled with valid, non-negative numerical values.");
+        return;
+    }
+
+    // Run Algorithm
+    const inputVector = [gender, glucose, bp, insulin, bmi, age];
+    const result = runKNN(inputVector, 5); // K = 5
+
+    // Handle potential errors from KNN (e.g., not enough data)
+    if (result.error) {
+        alert(`🚨 Prediction System Alert: ${result.error}`);
+        return;
+    }
+
+    // Display Result
+    const resArea = document.getElementById('resultArea');
+    const resText = document.getElementById('predictionText');
+    const resIcon = document.getElementById('predictionIcon');
+    const resStats = document.getElementById('neighborStats');
+
+    resArea.classList.remove('hidden');
+    
+    if(result.isDiabetic) {
+        resText.innerText = "HIGH RISK: Detected";
+        resText.className = "text-3xl font-black tracking-tight text-red-400 font-orbitron";
+        resIcon.innerText = "🔴";
+        resArea.className = "mt-8 p-6 rounded-xl border-l-8 border-red-500 bg-red-900 bg-opacity-20 fade-in";
+    } else {
+        resText.innerText = "LOW RISK: Optimal";
+        resText.className = "text-3xl font-black tracking-tight text-green-400 font-orbitron";
+        resIcon.innerText = "🟢";
+        resArea.className = "mt-8 p-6 rounded-xl border-l-8 border-green-500 bg-green-900 bg-opacity-20 fade-in";
+    }
+
+    resStats.innerHTML = `Confidence: <b>${result.confidence.toFixed(1)}%</b> (${result.diabeticNeighbors}/${result.totalNeighbors} positive neighbors)<br>Processed against ${gender === 1 ? 'Male' : 'Female'} bio-signatures.`;
+
+    // Add to History
+    history.push({
+        gender: gender,
+        result: result.isDiabetic ? "High Risk" : "Low Risk",
+        glu: glucose,
+        bmi: bmi,
+        age: age,
+        timestamp: new Date().toISOString() // Store ISO string for consistent sorting/display
+    });
+    updateHistoryUI();
+});
+
+// Initial update of history UI in case there's saved data (not persistent in this single-file setup, but good practice)
+updateHistoryUI();
+
+</script>
+</body>
+</html>
